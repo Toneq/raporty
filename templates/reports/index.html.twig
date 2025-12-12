@@ -1,0 +1,176 @@
+{% extends 'base.html.twig' %}
+{% block title %}Raport{% endblock %}
+
+{% block body %}
+
+<style>
+    body {
+        background: #f2f2f2;
+        font-family: "Arial", sans-serif;
+    }
+
+    .window {
+        width: 980px;
+        background: #fff;
+        border: 3px solid black;
+        margin: 20px auto;
+        box-shadow: 6px 6px 0px rgba(0,0,0,0.3);
+    }
+
+    .title-bar {
+        background: #dcdcdc;
+        padding: 6px 10px;
+        border-bottom: 3px solid black;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .title-buttons div {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        margin-left: 4px;
+        border: 2px solid black;
+        background: white;
+    }
+
+    .wrapper {
+        display: flex;
+        border-top: none;
+    }
+
+    .filters {
+        width: 240px;
+        padding: 10px;
+        border-right: 3px solid black;
+        background: #f4f4f4;
+        font-size: 14px;
+    }
+
+    .filters label {
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+    }
+
+    .filters select,
+    .filters input[type="date"] {
+        width: 100%;
+        padding: 4px;
+        border: 2px solid black;
+        background: white;
+    }
+
+    .filters button {
+        margin-top: 12px;
+        width: 100%;
+        padding: 6px;
+        border: 2px solid black;
+        background: #e5e5e5;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        font-family: "Courier New", monospace;
+        font-size: 14px;
+    }
+
+    th, td {
+        border: 2px solid black;
+        padding: 6px 8px;
+        text-align: left;
+        height: 28px;
+    }
+
+    th {
+        background: #efefef;
+        border-bottom: 3px solid black;
+    }
+
+    .grid-area {
+        flex: 1;
+        padding: 0;
+    }
+</style>
+
+<div class="window">
+    <div class="title-bar">
+        <div>Raport</div>
+        <div class="title-buttons">
+            <div style="text-align:center; font-weight:bold; font-size:14px; line-height:14px;">_</div>
+            <div style="text-align:center; font-weight:bold; font-size:14px; line-height:14px;">□</div>
+            <div style="text-align:center; font-weight:bold; font-size:14px; line-height:14px;">X</div>
+        </div>
+    </div>
+
+    <div class="wrapper">
+        <div class="filters">
+            {{ form_start(form, { method:'get' }) }}
+
+            <label>Lokal:</label>
+            {{ form_widget(form.locale) }}
+
+            <label>Od:</label>
+            {{ form_widget(form.from) }}
+
+            <label>Do:</label>
+            {{ form_widget(form.to) }}
+
+            <button type="submit">Zatwierdź</button>
+
+            {{ form_end(form) }}
+        </div>
+
+        <div class="grid-area">
+            <table>
+                <thead>
+                <tr>
+                    <th>Nazwa</th>
+                    <th>Data</th>
+                    <th>Godzina</th>
+                    <th>Użytkownik</th>
+                    <th>Lokal</th>
+                </tr>
+                </thead>
+                <tbody>
+                    {% set maxRows = 15 %}
+                    {% set used = 0 %}
+
+                    {% for r in reports %}
+                        <tr>
+                            <td>{{ r.name }}</td>
+                            <td>{{ r.exportedAt|date('Y-m-d') }}</td>
+                            <td>{{ r.exportedAt|date('H:i') }}</td>
+                            <td>{{ r.username }}</td>
+                            <td>{{ r.localeName }}</td>
+                        </tr>
+                        {% set used = used + 1 %}
+                    {% endfor %}
+
+                    {% if used == 0 %}
+                        <tr>
+                            <td colspan="5">Brak wyników</td>
+                        </tr>
+                        {% set used = used + 1 %}
+                    {% endif %}
+
+                    {% for i in used..maxRows-1 %}
+                        <tr>
+                            <td>&nbsp;</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
